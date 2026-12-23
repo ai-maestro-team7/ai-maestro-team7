@@ -12,7 +12,7 @@ AI 코딩 에이전트(Claude Code 등)가 이 저장소에서 작업할 때 지
 ## 저장소 현황
 - 최상위 폴더는 `ai/{mentoring, busan-opportunity, interview, supervisor}`, `backend/`, `frontend/`, `infra/`, `examples/` (PR #1·#2, #9~#14, #122).
 - 서비스 입구는 홈 채팅 Agent다 (D-39, `docs/개발계획서4.md`). 채팅 조건·이력서로 채용공고와 청년정책을 함께 찾고, 모의면접(지금 C 면접 그대로)을 체험으로 제안한다. 자소서가 없으면 채팅에서 받는다.
-- 백엔드·인프라·공통 문서가 들어와 배포돼 있다: `README.md`, `.gitignore`, `.python-version`(3.13), `backend/`(단일 Lambda `team07-api`, 테스트 62개), `infra/`(AWS CLI 스크립트), `docs/api.md`(공통 API 규칙)·`docs/db-schema.md`(v1.4)·`docs/team-guide.md`. 테스트·배포 명령은 README. CI는 없다.
+- 백엔드·인프라·공통 문서가 들어와 있다. 해커톤이 끝나 AWS 배포는 정리했고 배포 워크플로는 수동 실행만 남겼다 (2026-12-23 확인): `README.md`, `.gitignore`, `.python-version`(3.13), `backend/`(단일 Lambda `team07-api`, 테스트 62개), `infra/`(AWS CLI 스크립트), `docs/api.md`(공통 API 규칙)·`docs/db-schema.md`(v1.4)·`docs/team-guide.md`. 테스트·배포 명령은 README. CI는 없다.
 - 이전 뼈대(`4aa11cc`)는 정리해 PR #9~#14로 다시 들어왔다 (D-25).
 - 지식 패키지 ZIP, 강의·환경 안내, OpenAPI 발급 현황, C 기능 정리 페이지는 팀 노션 허브에만 있다. 코드에 걸리는 내용은 아래 "노션 허브 자료"에 옮겼다. A의 `openapi.yaml`은 아직 어디에도 없다. 없는 파일을 있다고 가정하지 않는다.
 - `docs/개발계획서2.md`(B)는 rev 55다. 그 뒤에 정해진 것(`docs/db-schema.md` v1.3, 결정 기록)은 아래 "B 작업 기준"을 따른다.
