@@ -14,7 +14,7 @@
 | AI 모의면접 | 직무, 자기소개서, 채용공고에 맞춰 질문과 꼬리질문을 만듭니다. 음성이나 글로 답하면 내용, 전달력, 태도를 채점한 리포트를 줍니다. 카메라는 동의한 경우에만 씁니다. |
 | 이력서 확인 | 이력서에서 뽑은 역량을 원문 근거와 함께 보여 주고 사용자가 확인하거나 고칩니다. |
 
-직무 적합도 분석, 자기소개서 첨삭, 학습 경로는 백엔드 API로만 제공합니다. 메뉴와 화면은 채팅 중심으로 개편하면서 뺐습니다.
+직무 적합도 분석, 자기소개서 첨삭, 학습 경로는 화면 없이 백엔드 API로만 제공합니다.
 
 ## AI를 쓰는 원칙
 
@@ -85,44 +85,35 @@ npm run dev
 NEXT_PUBLIC_API_BASE=https://<API Gateway 주소>
 ```
 
-### 테스트
+### 백엔드
 
-테스트는 AWS와 공공 API를 부르지 않습니다. 각 명령은 저장소 루트에서 실행합니다.
+백엔드는 AWS Lambda에서 돌아가며 로컬 서버는 따로 없습니다. 대신 Lambda가 부르는 `backend/app.py`의 `lambda_handler`를 직접 실행합니다. 다음은 저장소 루트에서 상태 확인 API를 부르는 명령입니다.
 
 ```bash
-# 채팅 Agent
-(cd ai/supervisor && uv run --no-project --python 3.13 --with-requirements requirements-dev.txt python -m pytest -q)
-
-# 공고와 정책 추천
-(cd ai/busan-opportunity && uv run --no-project --python 3.13 --with-requirements requirements.txt --with-requirements requirements-dev.txt python -m pytest -q)
-
-# 이력서 분석과 첨삭
-(cd ai/mentoring && uv run --no-project --python 3.13 --with-requirements requirements-dev.txt --with-requirements ../../contracts/requirements.txt python -m pytest -q)
-
-# 모의면접
-(cd ai/interview && uv run --no-project --python 3.13 --with-requirements requirements.txt --with-requirements ../../tools/test-tools.txt --with boto3 --with moto python -m pytest -q)
-
-# 화면
-(cd frontend && npm run lint && npm run typecheck && npm run build)
+cd backend
+uv run --no-project --python 3.13 --with boto3 python -c 'from app import lambda_handler; print(lambda_handler({"rawPath": "/api/v1/health"}, None))'
 ```
 
-백엔드와 데이터 계약까지 포함한 전체 명령은 [CI 설정](.github/workflows/ci.yml)에 있습니다.
+`statusCode`가 `200`이면 정상입니다. 공고, 채팅, 멘토링 API는 `ai/` 패키지를 함께 묶어 배포해야 동작하므로 이 방법으로 부르면 `501`이 나옵니다. 전체 기능은 배포된 API에서 확인합니다.
+
+### 테스트
+
+테스트는 AWS와 공공 API를 부르지 않습니다. 다음은 `backend` 폴더에서 API 라우터를 검사하는 명령입니다.
+
+```bash
+uv run --no-project --python 3.13 --with boto3 python test_app.py
+```
+
+나머지 백엔드와 AI 테스트 명령은 [CI 설정](.github/workflows/ci.yml)에, 화면 검사 명령은 [화면 문서](frontend/README.md)에 있습니다.
 
 ## 배포
 
-`main`에 머지하면 GitHub Actions가 테스트를 거쳐 배포합니다. 문서만 바꾸면 배포하지 않습니다. 화면은 `frontend/`나 화면 배포 설정이 바뀔 때만 배포합니다.
-
-직접 배포하거나 AWS 자원을 새로 만들 때는 `aws login`을 먼저 합니다. 아래 명령은 실제 AWS 계정을 바꿉니다.
-
-```bash
-# Lambda 코드만 배포
-infra/deploy.sh
-```
+`main`에 머지하면 GitHub Actions가 테스트를 거쳐 배포합니다.
 
 <details>
 <summary>AWS 자원을 처음 만드는 순서</summary>
 
-자세한 전제 조건은 각 스크립트의 맨 위 주석에 있습니다.
+`aws login`을 먼저 해야 하며 실제 AWS 계정을 바꾸는 스크립트입니다. 자세한 전제 조건은 각 스크립트의 맨 위 주석에 있습니다.
 
 | 순서 | 스크립트 | 만드는 것 |
 |---|---|---|
@@ -136,12 +127,6 @@ infra/deploy.sh
 | 8 | `infra/setup-kb.sh`, `infra/setup-opp-kb.sh` | 멘토링과 정책 검색용 Knowledge Base |
 | 9 | `infra/setup_opp_batch.py`, `infra/setup_mentoring_collection.py` | 정기 수집 일정 |
 
-시연 계정은 다음 명령으로 만듭니다.
-
-```bash
-uv run --python 3.13 --with boto3 --with "botocore[crt]" infra/seed_demo.py
-```
-
 </details>
 
 ## 문서
@@ -154,6 +139,12 @@ uv run --python 3.13 --with boto3 --with "botocore[crt]" infra/seed_demo.py
 
 기획 문서에는 구현하지 않은 기능도 들어 있습니다.
 
-## 보안
+## 만든 사람들
 
-이 저장소는 공개되어 있습니다. AWS 계정 ID, API 주소, 인증키, 비밀번호, 개인정보를 커밋하지 않습니다. 비밀값은 AWS Secrets Manager에 둡니다.
+| 기여자 | 주요 작업 |
+|---|---|
+| [@pso0207](https://github.com/pso0207) | 공고와 정책의 수집과 추천, 소셜 로그인, 홈과 채팅 화면 |
+| [@dib3474](https://github.com/dib3474) | 화면 기본 구현과 화면 CI/CD, 파트 간 데이터 계약, 모의면접 화면 개선과 채용공고 연결 |
+| [@oesmln](https://github.com/oesmln) | 이력서 분석, 적합도, 첨삭, 학습 경로, 채팅 Agent |
+| [@k030623](https://github.com/k030623) | AWS 인프라와 자동 배포, 백엔드 API, DB 설계 |
+| [@hyeonncode](https://github.com/hyeonncode) | 모의면접의 질문 생성, 음성, 시선 분석, 채점 |
