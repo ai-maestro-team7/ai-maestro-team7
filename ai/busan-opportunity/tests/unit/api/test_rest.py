@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 import pytest
 
 from opportunity.api import rest_handler
+from opportunity.core import clock
 from opportunity.models import (
     AlternativesResponse,
     BasicProfile,
@@ -356,7 +357,9 @@ def test_log_line_has_only_allowed_fields(deps, caplog):
 
 
 # ---------------------------------------------------------------- 로그인 없이 보는 공고 목록 (B-D10)
-def test_public_postings_need_no_user(deps):
+def test_public_postings_need_no_user(deps, monkeypatch):
+    # 사용자가 없어 demoAsOf를 쓸 수 없다. 데모 공고가 마감되지 않은 시각으로 고정한다
+    monkeypatch.setattr(clock, "now_kst", lambda: clock.parse_as_of(w.DEMO_AS_OF))
     response = rest_handler.handle_public(http_event("GET", BASE + "/public/postings", query={"limit": "2"}), deps)
     body = json.loads(response["body"])
     assert response["statusCode"] == 200 and len(body["items"]) == 2 and body["total"] >= 2 and body["nextCursor"]
