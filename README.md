@@ -108,8 +108,6 @@ NEXT_PUBLIC_API_BASE=https://<API Gateway 주소>
 
 백엔드와 데이터 계약까지 포함한 전체 명령은 [CI 설정](.github/workflows/ci.yml)에 있습니다.
 
-공고와 정책 추천 테스트 가운데 `test_agent_feed_says_it_is_an_org_average`와 `test_public_postings_need_no_user`는 지금 실패합니다. 시연용 공고의 마감일이 지났기 때문이며 실행 날짜를 2026년 11월 21일로 고정하면 통과합니다.
-
 ## 배포
 
 `main`에 머지하면 GitHub Actions가 테스트를 거쳐 배포합니다. 문서만 바꾸면 배포하지 않습니다. 화면은 `frontend/`나 화면 배포 설정이 바뀔 때만 배포합니다.
