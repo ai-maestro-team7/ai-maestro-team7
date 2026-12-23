@@ -7,6 +7,7 @@ import pytest
 
 from opportunity.api.agent_handler import agent_feed
 from opportunity.core import org_pay, posting_detail, ranking
+from opportunity.models import OppPrefs
 from opportunity.models.posting import OrgPay, OrgPayYear
 from opportunity.seeds import demo_world as w
 
@@ -65,6 +66,7 @@ def test_detail_has_years(paid, as_of):
 
 
 def test_agent_feed_says_it_is_an_org_average(paid, as_of):
+    paid.users.put_prefs("demo3", OppPrefs(demo_as_of=as_of))  # agent_feed는 as_of 인자가 없다
     items = {i.job_posting_id: i for i in agent_feed(paid, "demo3", limit=50).items}
     assert items[FINANCE].salary == "공고에 없음"
     assert items[FINANCE].org_pay == "기관 직원 평균 연 9,118만 원 (2025년 결산 · 알리오 경영공시, 신입 초봉 아님)"
