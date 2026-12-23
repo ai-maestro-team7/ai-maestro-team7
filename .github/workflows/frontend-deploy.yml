@@ -1,4 +1,4 @@
-# main에 frontend/ 변경이 머지되면, 검사를 통과한 빌드 결과(frontend/out)를 S3에 올리고 CloudFront 캐시를 비운다.
+# 수동으로 실행하면 (AWS 자원을 정리해 main 머지 때 자동 실행은 껐다) 검사를 통과한 빌드 결과(frontend/out)를 S3에 올리고 CloudFront 캐시를 비운다.
 # AWS는 OIDC 임시 자격 증명(액세스 키 없음). 역할은 기존 team07-github-deploy를 쓰고,
 # 웹 버킷 쓰기와 이 배포의 캐시 무효화 권한은 infra/setup-web.sh 가 붙인다 (사람이 실행).
 # 버킷 이름에 계정 ID가 들어가서 공개 저장소 로그에 남지 않게 Secret으로 받는다.
@@ -6,11 +6,6 @@
 #   WEB_BUCKET·WEB_DISTRIBUTION_ID가 없으면 배포 단계를 건너뛴다 (웹 자원을 만들기 전).
 name: Frontend Deploy
 on:
-  push:
-    branches: [main]
-    paths:
-      - "frontend/**"
-      - ".github/workflows/frontend-*.yml"
   workflow_dispatch: {}
 concurrency:
   group: deploy-team07-web

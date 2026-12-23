@@ -1,15 +1,9 @@
-# main에 머지되면 테스트를 통과한 경우에만 team07-api 코드를 배포한다.
+# 수동으로 실행하면 테스트를 통과한 경우에만 team07-api 코드를 배포한다. (AWS 자원을 정리해 main 머지 때 자동 실행은 껐다)
 # AWS는 OIDC 임시 자격 증명(액세스 키 없음). 역할은 이 저장소 main 브랜치만 받을 수 있고 코드 갱신만 할 수 있다.
 # IAM·환경 변수·API 설정 변경은 여기서 하지 않는다 (infra/setup-role.sh, setup-api.sh는 사람이 실행).
 name: Deploy
 
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - "docs/**"
-      - ".kiro/**"
-      - "**/*.md"
   workflow_dispatch: {}
 
 concurrency:

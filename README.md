@@ -1,6 +1,6 @@
 # 부산커리어
 
-부산에서 일자리를 찾는 청년이 채용공고와 청년정책을 찾고 모의면접까지 준비할 수 있게 돕는 AI 취업 멘토링 서비스입니다. 2026 PNU X AWS AI 마에스트로 해커톤에서 7팀이 만들었습니다.
+부산에서 일자리를 찾는 청년이 채용공고와 청년정책을 찾고 모의면접까지 준비할 수 있게 돕는 AI 취업 멘토링 서비스입니다. 2026 PNU X AWS AI 마에스트로 해커톤에서 7팀이 만들었습니다. 해커톤이 끝나 지금은 서비스를 운영하지 않습니다.
 
 채팅으로 원하는 조건을 말하거나 이력서를 올리면 AI 멘토가 실제 공고와 정책을 찾아 줍니다. 마음에 드는 공고가 있으면 그 공고에 맞춘 모의면접으로 이어집니다. 부산에 남으라고 권하는 대신 부산에도 맞는 기회가 있는지 보여 주고 선택은 사용자에게 맡깁니다.
 
@@ -79,7 +79,7 @@ npm ci
 npm run dev
 ```
 
-`http://localhost:3000`을 열면 홈 화면이 나옵니다. 로그인, 채팅, 공고처럼 데이터가 필요한 기능을 쓰려면 배포된 API 주소를 `frontend/.env.local`에 넣고 다시 실행합니다. 공개 저장소라서 실제 주소는 적어 두지 않았습니다.
+`http://localhost:3000`을 열면 홈 화면이 나옵니다. 로그인, 채팅, 공고처럼 데이터가 필요한 기능을 쓰려면 아래 [배포](#배포) 절차로 AWS에 백엔드를 만든 뒤 API 주소를 `frontend/.env.local`에 넣고 다시 실행합니다.
 
 ```bash
 NEXT_PUBLIC_API_BASE=https://<API Gateway 주소>
@@ -94,7 +94,7 @@ cd backend
 uv run --no-project --python 3.13 --with boto3 python -c 'from app import lambda_handler; print(lambda_handler({"rawPath": "/api/v1/health"}, None))'
 ```
 
-`statusCode`가 `200`이면 정상입니다. 공고, 채팅, 멘토링 API는 `ai/` 패키지를 함께 묶어 배포해야 동작하므로 이 방법으로 부르면 `501`이 나옵니다. 전체 기능은 배포된 API에서 확인합니다.
+`statusCode`가 `200`이면 정상입니다. 공고, 채팅, 멘토링 API는 `ai/` 패키지를 함께 묶어 배포해야 동작하므로 이 방법으로 부르면 `501`이 나옵니다. 전체 기능을 쓰려면 AWS에 배포해야 합니다.
 
 ### 테스트
 
@@ -108,7 +108,7 @@ uv run --no-project --python 3.13 --with boto3 python test_app.py
 
 ## 배포
 
-`main`에 머지하면 GitHub Actions가 테스트를 거쳐 배포합니다.
+배포에 쓰던 AWS 자원은 정리했습니다. 다시 배포하려면 아래 순서로 자원을 만든 뒤 GitHub Actions의 `Deploy`와 `Frontend Deploy`를 직접 실행합니다.
 
 <details>
 <summary>AWS 자원을 처음 만드는 순서</summary>
